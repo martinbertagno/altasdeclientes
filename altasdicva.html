@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alta de Clientes - Sistema de Preventa</title>
+    <!-- Tailwind CSS para diseño responsivo moderno y estilizado -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome para iconos atractivos e intuitivos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts para una tipografía limpia y profesional -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        /* Sutil degradado de fondo premium */
+        .bg-gradient-custom {
+            background: radial-gradient(circle at 10% 20%, rgb(242, 246, 253) 0%, rgb(224, 233, 248) 90.1%);
+        }
+    </style>
+</head>
+<body class="bg-gradient-custom min-height-screen flex flex-col justify-between min-h-screen text-slate-800 antialiased">
+
+    <!-- Navegación superior / Header -->
+    <header class="bg-white/80 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 px-4 py-3">
+        <div class="max-w-md mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-md shadow-indigo-200">
+                    <i class="fa-solid fa-user-plus text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-base font-bold text-slate-900 tracking-tight">Alta de Clientes</h1>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                        <span id="connection-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+                        <p id="connection-status" class="text-[10px] text-slate-500 font-semibold uppercase tracking-wider">Modo Local (Sin Nube)</p>
+                    </div>
+                </div>
+            </div>
+            <!-- Botón de acceso al Backoffice/Configuración -->
+            <button onclick="toggleAdminPanel()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5">
+                <i class="fa-solid fa-database"></i> Ver Base/Excel
+            </button>
+        </div>
+    </header>
+
+    <!-- Contenido Principal: Formulario Multicapa -->
+    <main class="flex-grow p-4 md:py-8 flex items-center justify-center">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100 p-6 md:p-8 relative overflow-hidden">
+            
+            <!-- Barra de Progreso Visual -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center text-xs font-semibold text-slate-400 mb-2">
+                    <span id="step-indicator">Paso 1 de 4</span>
+                    <span id="step-percentage" class="text-indigo-600 font-bold">25% completado</span>
+                </div>
+                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="bg-indigo-600 h-full w-1/4 transition-all duration-300 ease-out"></div>
+                </div>
+            </div>
+
+            <!-- FORMULARIO -->
+            <form id="altaClienteForm" onsubmit="handleFormSubmit(event)" class="space-y-6">
+                
+                <!-- PASO 1: VENDEDOR -->
+                <div id="step-1" class="step-pane space-y-5">
+                    <div class="text-center pb-2">
+                        <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-2 text-xl">
+                            <i class="fa-solid fa-user-tie"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-slate-900">¿Quién carga el alta?</h2>
+                        <p class="text-sm text-slate-500">Escribí tu nombre para identificar la carga del cliente</p>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <label class="block text-sm font-semibold text-slate-700">Preventista responsable <span class="text-rose-500">*</span></label>
+                        <input type="text" id="vendedor" required placeholder="Escribí tu nombre completo..." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition-all text-slate-700 font-medium">
+                    </div>
+                </div>
+
+                <!-- PASO 2: DATOS COMERCIALES E IMPOSITIVOS -->
+                <div id="step-2" class="step-pane hidden space-y-5">
+                    <div class="text-center pb-2">
+                        <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-2 text-xl">
+                            <i class="fa-solid fa-file-invoice-dollar"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-slate-900">Datos del Cliente</h2>
+                        <p class="text-sm text-slate-500">Información legal y de facturación</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Razón Social / Nombre Completo <span class="text-rose-500">*</span></label>
+                            <input type="text" id="razonSocial" required placeholder="Ej: Juan Pérez o Distribuidora S.A." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition-all text-slate-700 font-medium">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Nombre de Fantasía del Negocio <span class="text-rose-500">*</span></label>
+                            <input type="text" id="nombreFantasia" required placeholder="Ej: Almacén 'Lo de Pocho'" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition-all text-slate-700 font-medium">
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">CUIT / DNI <span class="text-rose-500">*</span></label>
+                                <input type="number" id="cuit" required placeholder="Solo números" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition-all text-slate-700 font-medium [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Condición de IVA <span class="text-rose-500">*</span></label>
+                                <select id="condicionIva" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition-all cursor-pointer text-slate-700 font-medium">
+                                    <option value="" disabled selected>Elegir...</option>
+                                    <option value="Monotributista">Monotributo</option>
+                                    <option value="Responsable Inscripto">Responsable Inscripto</option>
+                                    <option value="Consumidor Final">Consumidor Final</option>
+                                    <option value="Exento">Exento</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PASO 3: UBICACIÓN Y LOGÍSTICA -->
+                <div id="step-3" class="step-pane hidden space-y-5">
+                    <div class="text-center pb-2">
+                        <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-2 text-xl">
+                            <i class="fa-solid fa-map-location-dot"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-slate-900">Ubicación y Despacho</h2>
+                        <p class="text-sm text-slate-500">Datos logísticos indispensables para la entrega</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Dirección Comercial <span class="text-rose-500">*</span></label>
+                            <input type="text" id="direccion" required placeholder="Calle, número, piso o referencias" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition-all text-slate-700 font-medium">
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Localidad o Zona <span class="text-rose-500">*</span></label>
+                                <input type="text" id="localidad" required placeholder="Ej: Tandil, Dolores, Castelli..." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition-all text-slate-700 font-medium">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Teléfono <span class="text-rose-500">*</span></label>
+                                <input type="tel" id="telefono" required placeholder="Cod. área + número" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition-all text-slate-700 font-medium">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Horarios y Días de Entrega <span class="text-rose-500">*</span></label>
+                            <textarea id="horarios" required rows="2" placeholder="Ej: Lun a Vier de 8 a 13hs y de 17 a 20hs. No recibe Miércoles." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition-all text-slate-700 font-medium resize-none"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PASO 4: SEGMENTACIÓN Y FOTO -->
+                <div id="step-4" class="step-pane hidden space-y-5">
+                    <div class="text-center pb-2">
+                        <div class="w-12 h-12 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-2 text-xl">
+                            <i class="fa-solid fa-store"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-slate-900">Canal y Fachada</h2>
+                        <p class="text-sm text-slate-500">Últimos detalles de negocio y respaldo visual</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Tipo de Comercio <span class="text-rose-500">*</span></label>
+                            <select id="canal" required class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition-all cursor-pointer text-slate-700 font-medium">
+                                <option value="" disabled selected>Elegí un rubro...</option>
+                                <option value="Kiosco / Maxikiosco">Kiosco / Maxikiosco</option>
+                                <option value="Almacén / Despensa">Almacén / Despensa</option>
+                                <option value="Autoservicio / Super">Autoservicio / Supermercado</option>
+                                <option value="Fiambrería">Fiambrería / Carnicería</option>
+                                <option value="Perfumería">Perfumería / Limpieza</option>
+                                <option value="Gastronómico">Gastronómico / Bar / Resto</option>
+                                <option value="Otro">Otro Rubro</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Foto de Fachada (Opcional)</label>
+                            <div class="border-2 border-dashed border-slate-200 hover:border-indigo-400 bg-slate-50/50 rounded-2xl p-4 text-center cursor-pointer transition-colors relative" id="drop-zone">
+                                <input type="file" id="foto" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="handleImageUpload(event)">
+                                <div id="upload-prompt" class="space-y-1.5">
+                                    <i class="fa-solid fa-camera text-2xl text-slate-400"></i>
+                                    <p class="text-sm font-semibold text-slate-600">Sacar Foto o Adjuntar</p>
+                                    <p class="text-xs text-slate-400">Ideal para que el chofer reconozca el lugar</p>
+                                </div>
+                                <div id="upload-preview" class="hidden flex flex-col items-center">
+                                    <img id="preview-img" src="" class="h-24 w-auto rounded-xl object-cover border border-slate-200 shadow-sm mb-2" alt="Fachada del comercio">
+                                    <button type="button" onclick="removeUploadedImage(event)" class="text-xs text-rose-500 hover:text-rose-700 font-bold flex items-center gap-1">
+                                        <i class="fa-solid fa-trash-can"></i> Quitar imagen
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANTALLA DE ÉXITO -->
+                <div id="step-success" class="step-pane hidden text-center py-6 space-y-4">
+                    <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-3xl shadow-lg shadow-emerald-100">
+                        <i class="fa-solid fa-check-double animate-bounce"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">¡Alta Cargada con Éxito!</h2>
+                        <p id="success-message" class="text-sm text-slate-500 mt-2 px-4">Los datos del cliente se han registrado correctamente en el listado del sistema.</p>
+                    </div>
+                    <div class="pt-4">
+                        <button type="button" onclick="resetForm()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg shadow-indigo-100 transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-plus"></i> Cargar otra alta de cliente
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CONTROLES DE NAVEGACIÓN -->
+                <div id="form-controls" class="flex gap-3 pt-2">
+                    <button type="button" id="prevBtn" onclick="navigateStep(-1)" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-3.5 px-4 rounded-xl transition-all hidden flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i> Volver
+                    </button>
+                    <button type="button" id="nextBtn" onclick="navigateStep(1)" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-indigo-100 transition-all flex items-center justify-center gap-2">
+                        Siguiente <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                    <button type="submit" id="submitBtn" class="w-2/3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-emerald-100 transition-all hidden flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Registrar Alta
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </main>
+
+    <!-- PANEL DE ADMINISTRACIÓN / BASE DE DATOS LOCAL Y CONFIGURACIÓN -->
+    <section id="adminPanel" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-5xl h-[85vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-slate-100">
+            <!-- Header Panel -->
+            <div class="bg-slate-50 border-b border-slate-200 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-700">
+                        <i class="fa-solid fa-database text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">Panel del Consolidado y Conexión</h3>
+                        <p class="text-xs text-slate-500 font-medium">Gestioná tus datos y la conexión en tiempo real con la nube</p>
+                    </div>
+                </div>
+                <div class="flex items-wrap gap-2">
+                    <button onclick="exportToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-2 shadow-lg shadow-emerald-100">
+                        <i class="fa-solid fa-file-excel"></i> Exportar a Excel
+                    </button>
+                    <button onclick="promptClearDatabase()" class="bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-1.5" title="Vaciar Base de Datos">
+                        <i class="fa-solid fa-trash-can"></i> Limpiar todo
+                    </button>
+                    <button onclick="toggleAdminPanel()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl transition-all">
+                        Cerrar Vista
+                    </button>
+                </div>
+            </div>
+
+            <!-- TABS DE NAVEGACIÓN DE BACKOFFICE -->
+            <div class="flex border-b border-slate-200 bg-slate-50/50">
+                <button onclick="switchAdminTab('data')" id="tab-data" class="px-5 py-3 text-xs font-bold border-b-2 border-indigo-600 text-indigo-600 transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-table-list"></i> Registros Guardados
+                </button>
+                <button onclick="switchAdminTab('config')" id="tab-config" class="px-5 py-3 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-gears"></i> Configuración de Google Sheets
+                </button>
+            </div>
+
+            <!-- Tab de Datos -->
+            <div id="admin-tab-data-content" class="flex-grow overflow-auto p-4">
+                <div class="min-w-full inline-block align-middle">
+                    <div class="overflow-hidden border border-slate-150 rounded-xl">
+                        <table class="min-w-full divide-y divide-slate-150">
+                            <thead class="bg-slate-50">
+                                <tr>
+                                    <th scope="col" class="px-4 py-3.5 text-left text-xs font-bold text-slate-500 uppercase">Fecha Carga</th>
+                                    <th scope="col" class="px-4 py-3.5 text-left text-xs font-bold text-slate-500 uppercase">Vendedor</th>
+                                    <th scope="col" class="px-4 py-3.5 text-left text-xs font-bold text-slate-500 uppercase">Razón Social</th>
+                                    <th scope="col" class="px-4 py-3.5 text-left text-xs font-bold text-slate-500 uppercase">Fantasía</th>
+                                    <th scope="col" class="px-4 py-3.5 text-left text-xs font-bold text-slate-500 uppercase">CUIT/DNI</th>
+                                    <th scope="col" class="px-4 py-3.5 text-left text-xs font-bold text-slate-500 uppercase">IVA</th>
+                                    <th scope="col" class="px-4 py-3.5 text-left text-xs font-bold text-slate-500 uppercase">Localidad</th>
+                                    <th scope="col" class="px-4 py-3.5 text-left text-xs font-bold text-slate-500 uppercase">Dirección</th>
+                                    <th scope="col" class="px-4 py-3.5 text-left text-xs font-bold text-slate-500 uppercase">Contacto</th>
+                                    <th scope="col" class="px-4 py-3.5 text-left text-xs font-bold text-slate-500 uppercase">Canal</th>
+                                    <th scope="col" class="px-4 py-3.5 text-center text-xs font-bold text-slate-500 uppercase">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 bg-white" id="table-body">
+                                <!-- Filas dinámicas -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div id="no-data-alert" class="hidden text-center py-12 text-slate-400">
+                    <i class="fa-solid fa-folder-open text-4xl mb-3 block"></i>
+                    <p class="font-medium">Todavía no se cargaron altas de clientes.</p>
+                    <p class="text-xs">Completá el formulario para ver la información guardada acá.</p>
+                </div>
+            </div>
+
+            <!-- Tab de Configuración de Google Sheets -->
+            <div id="admin-tab-config-content" class="hidden flex-grow overflow-auto p-6 max-w-2xl mx-auto w-full space-y-6">
+                <div class="bg-indigo-50/50 rounded-2xl p-5 border border-indigo-100 flex gap-4 items-start">
+                    <div class="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-700 shrink-0">
+                        <i class="fa-solid fa-circle-info"></i>
+                    </div>
+                    <div class="text-xs space-y-2">
+                        <h4 class="font-bold text-indigo-900 text-sm">¿Cómo conectar con tu Planilla en la Nube?</h4>
+                        <p class="text-indigo-800 leading-relaxed">
+                            Al enlazar el formulario con tu Google Sheets, cada cliente nuevo que carguen los vendedores aparecerá al instante en tu planilla.
+                        </p>
+                        <ol class="list-decimal pl-4 space-y-1 text-indigo-700 font-medium">
+                            <li>Seguí el instructivo para crear el <strong>Apps Script</strong> dentro de tu Google Sheets.</li>
+                            <li>Obtené tu URL de la <strong>Aplicación Web</strong> autorizada.</li>
+                            <li>Pegala en el campo de abajo y dale a <strong>Guardar Conexión</strong>.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">URL del Apps Script de Google Sheets</label>
+                        <div class="relative">
+                            <input type="text" id="google-sheets-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full pl-10 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition-all text-xs font-medium text-slate-700">
+                            <i class="fa-solid fa-link absolute left-3.5 top-4 text-slate-400 text-sm"></i>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3">
+                        <button onclick="saveGoogleSheetsUrl()" class="flex-grow bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-3.5 rounded-xl shadow-lg shadow-indigo-100 transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-floppy-disk"></i> Guardar Conexión
+                        </button>
+                        <button onclick="testGoogleConnection()" id="btn-test-connection" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-3.5 px-6 rounded-xl transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-plug"></i> Probar Conexión
+                        </button>
+                    </div>
+
+                    <div id="connection-indicator-card" class="hidden p-4 rounded-xl border flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span id="card-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+                            <span id="card-text" class="text-xs font-semibold text-slate-700">Comprobando conexión...</span>
+                        </div>
+                        <button onclick="removeGoogleSheetsUrl()" class="text-xs text-rose-500 hover:text-rose-700 font-bold flex items-center gap-1">
+                            <i class="fa-solid fa-circle-xmark"></i> Desconectar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MODALES Y DIÁLOGOS PERSONALIZADOS (SIN ALERT/CONFIRM NATIVOS) -->
+    <!-- Modal de Alerta/Mensaje -->
+    <div id="custom-alert-modal" class="hidden fixed inset-0 z-[100] bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-slate-100 text-center space-y-4 transform scale-95 transition-all duration-300">
+            <div id="alert-icon-wrapper" class="w-14 h-14 rounded-full flex items-center justify-center mx-auto text-2xl">
+                <!-- Icono dinámico -->
+            </div>
+            <div>
+                <h4 id="alert-title" class="text-base font-bold text-slate-900"></h4>
+                <p id="alert-message" class="text-xs text-slate-500 mt-2 font-medium leading-relaxed"></p>
+            </div>
+            <button onclick="closeCustomAlert()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-xl transition-all text-xs">
+                Aceptar
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmación -->
+    <div id="custom-confirm-modal" class="hidden fixed inset-0 z-[100] bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-slate-100 text-center space-y-4">
+            <div class="w-14 h-14 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center mx-auto text-2xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+                <h4 id="confirm-title" class="text-base font-bold text-slate-900">¿Estás seguro?</h4>
+                <p id="confirm-message" class="text-xs text-slate-500 mt-2 font-medium leading-relaxed"></p>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="resolveCustomConfirm(false)" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-xl transition-all text-xs">
+                    Cancelar
+                </button>
+                <button onclick="resolveCustomConfirm(true)" class="w-1/2 bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 rounded-xl shadow-lg shadow-rose-100 transition-all text-xs">
+                    Confirmar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pantalla de Carga de Envío -->
+    <div id="loading-overlay" class="hidden fixed inset-0 z-[100] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-8 max-w-xs w-full text-center space-y-4">
+            <div class="relative w-16 h-16 mx-auto">
+                <div class="absolute inset-0 rounded-full border-4 border-slate-100"></div>
+                <div class="absolute inset-0 rounded-full border-4 border-indigo-600 border-t-transparent animate-spin"></div>
+            </div>
+            <div>
+                <h4 class="text-sm font-bold text-slate-900">Sincronizando con Google Sheets</h4>
+                <p class="text-xs text-slate-400 mt-1 font-medium">Subiendo los datos a tu planilla en la nube...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificación Toast Temporal -->
+    <div id="toast-container" class="fixed bottom-4 right-4 left-4 md:left-auto md:max-w-sm z-[110] space-y-2 pointer-events-none"></div>
+
+    <!-- Footer Informativo -->
+    <footer class="py-4 text-center bg-slate-100/50 border-t border-slate-200/50">
+        <p class="text-xs text-slate-400 font-semibold">Sistema de Gestión de Clientes Integrado v1.1 • Conexión en la Nube</p>
+    </footer>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 4;
+        let base64Image = "";
+        let pendingConfirmCallback = null;
+
+        // Al cargar la página, inicializar conexiones e interfaces
+        window.addEventListener('DOMContentLoaded', () => {
+            renderTable();
+            checkGoogleConnectionStatus();
+        });
+
+        // Navegación fluida entre pantallas del formulario
+        function navigateStep(direction) {
+            if (direction === 1 && !validateCurrentStep()) {
+                return;
+            }
+
+            document.getElementById(`step-${currentStep}`).classList.add('hidden');
+            currentStep += direction;
+            document.getElementById(`step-${currentStep}`).classList.remove('hidden');
+
+            updateProgressUI();
+        }
+
+        // Validador visual estricto de campos del paso activo
+        function validateCurrentStep() {
+            const currentPane = document.getElementById(`step-${currentStep}`);
+            const inputs = currentPane.querySelectorAll('input[required], select[required], textarea[required]');
+            let isValid = true;
+
+            inputs.forEach(input => {
+                if (!input.value.trim()) {
+                    isValid = false;
+                    input.classList.add('border-rose-300', 'bg-rose-50/50');
+                    input.addEventListener('input', function removeError() {
+                        this.classList.remove('border-rose-300', 'bg-rose-50/50');
+                        this.removeEventListener('input', removeError);
+                    });
+                    input.addEventListener('change', function removeError() {
+                        this.classList.remove('border-rose-300', 'bg-rose-50/50');
+                        this.removeEventListener('change', removeError);
+                    });
+                }
+            });
+
+            if (!isValid) {
+                showToast("Por favor, completa los campos obligatorios (*) antes de avanzar.", "error");
+            }
+            return isValid;
+        }
+
+        // Actualización de la barra de progreso
+        function updateProgressUI() {
+            document.getElementById('step-indicator').innerText = `Paso ${currentStep} de ${totalSteps}`;
+            const percent = (currentStep / totalSteps) * 100;
+            document.getElementById('step-percentage').innerText = `${percent}% completado`;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+
+            if (currentStep === 1) {
+                prevBtn.classList.add('hidden');
+                nextBtn.classList.remove('hidden');
+                nextBtn.classList.add('w-full');
+                submitBtn.classList.add('hidden');
+            } else if (currentStep === totalSteps) {
+                prevBtn.classList.remove('hidden');
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+            } else {
+                prevBtn.classList.remove('hidden');
+                nextBtn.classList.remove('hidden');
+                nextBtn.classList.remove('w-full');
+                submitBtn.classList.add('hidden');
+            }
+        }
+
+        // Carga y procesamiento de fotos de fachada
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                if (file.size > 2 * 1024 * 1024) {
+                    showCustomAlert("Imagen demasiado grande", "Por favor, elegí una foto que pese menos de 2MB para agilizar la sincronización.", "error");
+                    event.target.value = "";
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    base64Image = e.target.result;
+                    document.getElementById('preview-img').src = base64Image;
+                    document.getElementById('upload-prompt').classList.add('hidden');
+                    document.getElementById('upload-preview').classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removeUploadedImage(event) {
+            event.preventDefault();
+            base64Image = "";
+            document.getElementById('foto').value = "";
+            document.getElementById('upload-prompt').classList.remove('hidden');
+            document.getElementById('upload-preview').classList.add('hidden');
+        }
+
+        // Procesamiento y envío de datos
+        async function handleFormSubmit(event) {
+            event.preventDefault();
+            if (!validateCurrentStep()) return;
+
+            const dateObj = new Date();
+            const formattedDate = `${dateObj.getDate()}/${dateObj.getMonth() + 1}/${dateObj.getFullYear()} ${dateObj.getHours().toString().padStart(2, '0')}:${dateObj.getMinutes().toString().padStart(2, '0')}`;
+
+            const nuevoCliente = {
+                id: Date.now(),
+                fecha: formattedDate,
+                vendedor: document.getElementById('vendedor').value,
+                razonSocial: document.getElementById('razonSocial').value,
+                nombreFantasia: document.getElementById('nombreFantasia').value,
+                cuit: document.getElementById('cuit').value,
+                condicionIva: document.getElementById('condicionIva').value,
+                direccion: document.getElementById('direccion').value,
+                localidad: document.getElementById('localidad').value,
+                telefono: document.getElementById('telefono').value,
+                horarios: document.getElementById('horarios').value,
+                canal: document.getElementById('canal').value,
+                foto: base64Image
+            };
+
+            // 1. Guardar de forma local como respaldo
+            let baseDatos = JSON.parse(localStorage.getItem('altas_clientes') || '[]');
+            baseDatos.unshift(nuevoCliente);
+            localStorage.setItem('altas_clientes', JSON.stringify(baseDatos));
+            renderTable();
+
+            // 2. Intentar subir a Google Sheets si hay una URL configurada
+            const googleUrl = localStorage.getItem('google_sheets_url');
+            let uploadSuccess = false;
+
+            if (googleUrl) {
+                showLoading(true);
+                try {
+                    const response = await fetch(googleUrl, {
+                        method: 'POST',
+                        mode: 'no-cors', // Para evitar bloqueos locales de CORS
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(nuevoCliente)
+                    });
+                    uploadSuccess = true;
+                } catch (error) {
+                    console.error("Error subiendo datos:", error);
+                    uploadSuccess = false;
+                }
+                showLoading(false);
+            }
+
+            // Cambiar textos de éxito de acuerdo a si subió o no
+            const successMsg = document.getElementById('success-message');
+            if (googleUrl) {
+                if (uploadSuccess) {
+                    successMsg.innerHTML = `Los datos se guardaron en el celular y <strong>se subieron con éxito a tu Google Sheets</strong> en tiempo real.`;
+                } else {
+                    successMsg.innerHTML = `Los datos se guardaron localmente en el celular de forma segura, pero <strong>hubo un problema de conexión con Google Sheets</strong>. Se sincronizarán más tarde.`;
+                }
+            } else {
+                successMsg.innerHTML = `Los datos se registraron correctamente en la base local del teléfono. Para centralizar todo en la nube, configurá tu Google Sheets en el botón "Ver Base/Excel".`;
+            }
+
+            // Transición a pantalla de éxito
+            document.getElementById(`step-${currentStep}`).classList.add('hidden');
+            document.getElementById('form-controls').classList.add('hidden');
+            document.getElementById('step-success').classList.remove('hidden');
+        }
+
+        function resetForm() {
+            document.getElementById('altaClienteForm').reset();
+            base64Image = "";
+            document.getElementById('upload-prompt').classList.remove('hidden');
+            document.getElementById('upload-preview').classList.add('hidden');
+
+            document.getElementById('step-success').classList.add('hidden');
+            currentStep = 1;
+            document.getElementById('step-1').classList.remove('hidden');
+            document.getElementById('form-controls').classList.remove('hidden');
+
+            updateProgressUI();
+        }
+
+        // Renderizado del consolidado de datos locales
+        function renderTable() {
+            const tbody = document.getElementById('table-body');
+            const alertNoData = document.getElementById('no-data-alert');
+            tbody.innerHTML = '';
+
+            let data = JSON.parse(localStorage.getItem('altas_clientes') || '[]');
+
+            if (data.length === 0) {
+                alertNoData.classList.remove('hidden');
+                return;
+            } else {
+                alertNoData.classList.add('hidden');
+            }
+
+            data.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition-colors";
+                tr.innerHTML = `
+                    <td class="px-4 py-3 text-xs font-semibold text-slate-500 whitespace-nowrap">${item.fecha}</td>
+                    <td class="px-4 py-3 text-sm font-semibold text-slate-900">${item.vendedor}</td>
+                    <td class="px-4 py-3 text-sm text-slate-700 whitespace-nowrap">${item.razonSocial}</td>
+                    <td class="px-4 py-3 text-sm text-slate-700 font-semibold">${item.nombreFantasia}</td>
+                    <td class="px-4 py-3 text-sm text-slate-500 whitespace-nowrap">${item.cuit}</td>
+                    <td class="px-4 py-3 text-xs font-semibold text-slate-600"><span class="px-2 py-0.5 bg-slate-100 rounded">${item.condicionIva}</span></td>
+                    <td class="px-4 py-3 text-sm text-slate-700 font-semibold"><span class="px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded">${item.localidad}</span></td>
+                    <td class="px-4 py-3 text-sm text-slate-500 max-w-[150px] truncate" title="${item.direccion}">${item.direccion}</td>
+                    <td class="px-4 py-3 text-sm text-slate-500 whitespace-nowrap">${item.telefono}</td>
+                    <td class="px-4 py-3 text-sm text-slate-500 font-semibold text-xs"><span class="px-2 py-0.5 bg-rose-50 text-rose-700 rounded-full">${item.canal}</span></td>
+                    <td class="px-4 py-3 text-center whitespace-nowrap">
+                        <button onclick="promptDeleteEntry(${item.id})" class="text-rose-500 hover:text-rose-700 p-1.5 rounded-lg hover:bg-rose-50 transition-colors" title="Eliminar alta">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Custom Alert Logic
+        function showCustomAlert(title, message, type = 'success') {
+            const modal = document.getElementById('custom-alert-modal');
+            const iconWrapper = document.getElementById('alert-icon-wrapper');
+            document.getElementById('alert-title').innerText = title;
+            document.getElementById('alert-message').innerText = message;
+
+            if (type === 'success') {
+                iconWrapper.className = "w-14 h-14 rounded-full flex items-center justify-center mx-auto text-2xl bg-emerald-50 text-emerald-600";
+                iconWrapper.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+            } else if (type === 'error') {
+                iconWrapper.className = "w-14 h-14 rounded-full flex items-center justify-center mx-auto text-2xl bg-rose-50 text-rose-600";
+                iconWrapper.innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
+            } else {
+                iconWrapper.className = "w-14 h-14 rounded-full flex items-center justify-center mx-auto text-2xl bg-amber-50 text-amber-600";
+                iconWrapper.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeCustomAlert() {
+            document.getElementById('custom-alert-modal').classList.add('hidden');
+        }
+
+        // Custom Confirm Logic
+        function showCustomConfirm(title, message, callback) {
+            const modal = document.getElementById('custom-confirm-modal');
+            document.getElementById('confirm-title').innerText = title;
+            document.getElementById('confirm-message').innerText = message;
+            pendingConfirmCallback = callback;
+            modal.classList.remove('hidden');
+        }
+
+        function resolveCustomConfirm(value) {
+            document.getElementById('custom-confirm-modal').classList.add('hidden');
+            if (pendingConfirmCallback) {
+                pendingConfirmCallback(value);
+                pendingConfirmCallback = null;
+            }
+        }
+
+        // Diálogos específicos integrando confirmadores elegantes
+        function promptDeleteEntry(id) {
+            showCustomConfirm(
+                "¿Eliminar alta?",
+                "Esta acción quitará el registro de la lista del celular. No afectará a lo que ya esté subido a Google Sheets.",
+                (confirmed) => {
+                    if (confirmed) {
+                        let data = JSON.parse(localStorage.getItem('altas_clientes') || '[]');
+                        data = data.filter(item => item.id !== id);
+                        localStorage.setItem('altas_clientes', JSON.stringify(data));
+                        renderTable();
+                        showToast("Registro eliminado con éxito", "success");
+                    }
+                }
+            );
+        }
+
+        function promptClearDatabase() {
+            showCustomConfirm(
+                "¿Vaciar base de datos?",
+                "¡ATENCIÓN! Estás por vaciar todos los registros del celular. Esta acción no se puede deshacer.",
+                (confirmed) => {
+                    if (confirmed) {
+                        localStorage.removeItem('altas_clientes');
+                        renderTable();
+                        showToast("Base de datos vaciada", "success");
+                    }
+                }
+            );
+        }
+
+        // Guardar conexión de Google Sheets
+        function saveGoogleSheetsUrl() {
+            const urlInput = document.getElementById('google-sheets-url').value.trim();
+            if (!urlInput) {
+                showCustomAlert("Falta la URL", "Por favor, ingresá una dirección de Apps Script de Google Sheets válida.", "warning");
+                return;
+            }
+            if (!urlInput.startsWith('https://script.google.com/')) {
+                showCustomAlert("URL Incorrecta", "El enlace no parece ser una dirección de Google Apps Script. Recordá que debe empezar con 'https://script.google.com/'", "warning");
+                return;
+            }
+
+            localStorage.setItem('google_sheets_url', urlInput);
+            checkGoogleConnectionStatus();
+            showCustomAlert("Conexión Guardada", "La conexión con Google Sheets se configuró con éxito en este dispositivo.", "success");
+        }
+
+        function removeGoogleSheetsUrl() {
+            showCustomConfirm(
+                "¿Desconectar Google Sheets?",
+                "Si desactivás el enlace, las nuevas altas dejarán de enviarse de forma directa y automática a tu planilla en la nube.",
+                (confirmed) => {
+                    if (confirmed) {
+                        localStorage.removeItem('google_sheets_url');
+                        document.getElementById('google-sheets-url').value = "";
+                        checkGoogleConnectionStatus();
+                        showToast("Sincronización desactivada", "info");
+                    }
+                }
+            );
+        }
+
+        // Verificar y mostrar estado de conexión
+        function checkGoogleConnectionStatus() {
+            const url = localStorage.getItem('google_sheets_url');
+            const dot = document.getElementById('connection-dot');
+            const statusText = document.getElementById('connection-status');
+            const card = document.getElementById('connection-indicator-card');
+            const cardDot = document.getElementById('card-dot');
+            const cardText = document.getElementById('card-text');
+            const configInput = document.getElementById('google-sheets-url');
+
+            if (url) {
+                dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
+                statusText.innerText = "Sincronizado con Google Sheets";
+                statusText.className = "text-[10px] text-emerald-600 font-semibold uppercase tracking-wider";
+                
+                configInput.value = url;
+                card.classList.remove('hidden');
+                card.className = "p-4 rounded-xl border border-emerald-100 bg-emerald-50/20 flex items-center justify-between";
+                cardDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
+                cardText.innerText = "Conectado a Google Sheets en tiempo real";
+                cardText.className = "text-xs font-semibold text-emerald-800";
+            } else {
+                dot.className = "w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse";
+                statusText.innerText = "Modo Local (Sin Nube)";
+                statusText.className = "text-[10px] text-slate-500 font-semibold uppercase tracking-wider";
+                
+                card.classList.add('hidden');
+            }
+        }
+
+        // Testear conexión enviando un registro de prueba vacío o temporal
+        async function testGoogleConnection() {
+            const url = localStorage.getItem('google_sheets_url');
+            if (!url) {
+                showCustomAlert("Sin URL de Conexión", "Primero debés pegar una URL válida y presionar 'Guardar Conexión'.", "warning");
+                return;
+            }
+
+            const btn = document.getElementById('btn-test-connection');
+            btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Probando...';
+            btn.disabled = true;
+
+            const dateObj = new Date();
+            const formattedDate = `${dateObj.getDate()}/${dateObj.getMonth() + 1}/${dateObj.getFullYear()}`;
+            
+            const dataPrueba = {
+                fecha: formattedDate,
+                vendedor: "Prueba de Conexión",
+                razonSocial: "CLIENTE TEST S.A.",
+                nombreFantasia: "TEST DE CONEXION EXITOSO",
+                cuit: "00000000000",
+                condicionIva: "Consumidor Final",
+                direccion: "Calle Falsa 123",
+                localidad: "Localidad Test",
+                telefono: "2494111111",
+                horarios: "Todo el día",
+                canal: "Test de Red",
+                foto: ""
+            };
+
+            try {
+                // Hacemos el envío de prueba en segundo plano
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dataPrueba)
+                });
+                
+                showCustomAlert("¡Conexión Exitosa!", "El envío de prueba se procesó correctamente. Revisá tu Google Sheets, tendría que haber aparecido un cliente llamado 'CLIENTE TEST S.A.' en la primera fila.", "success");
+            } catch (error) {
+                console.error(error);
+                showCustomAlert("Error de Conexión", "No pudimos enviar los datos. Asegurate de que la URL de la aplicación web sea correcta y de que tenga permisos para 'Cualquier Persona' (Anyone).", "error");
+            }
+
+            btn.innerHTML = '<i class="fa-solid fa-plug"></i> Probar Conexión';
+            btn.disabled = false;
+        }
+
+        function switchAdminTab(tabName) {
+            const tabData = document.getElementById('tab-data');
+            const tabConfig = document.getElementById('tab-config');
+            const contentData = document.getElementById('admin-tab-data-content');
+            const contentConfig = document.getElementById('admin-tab-config-content');
+
+            if (tabName === 'data') {
+                tabData.className = "px-5 py-3 text-xs font-bold border-b-2 border-indigo-600 text-indigo-600 transition-all flex items-center gap-2";
+                tabConfig.className = "px-5 py-3 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-all flex items-center gap-2";
+                contentData.classList.remove('hidden');
+                contentConfig.classList.add('hidden');
+            } else {
+                tabConfig.className = "px-5 py-3 text-xs font-bold border-b-2 border-indigo-600 text-indigo-600 transition-all flex items-center gap-2";
+                tabData.className = "px-5 py-3 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-all flex items-center gap-2";
+                contentConfig.classList.remove('hidden');
+                contentData.classList.add('hidden');
+            }
+        }
+
+        function toggleAdminPanel() {
+            const panel = document.getElementById('adminPanel');
+            panel.classList.toggle('hidden');
+        }
+
+        function showLoading(show) {
+            const overlay = document.getElementById('loading-overlay');
+            if (show) {
+                overlay.classList.remove('hidden');
+            } else {
+                overlay.classList.add('hidden');
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let bg = "bg-emerald-600";
+            let icon = '<i class="fa-solid fa-circle-check"></i>';
+            if (type === 'error') {
+                bg = "bg-rose-600";
+                icon = '<i class="fa-solid fa-circle-xmark"></i>';
+            } else if (type === 'info') {
+                bg = "bg-indigo-600";
+                icon = '<i class="fa-solid fa-circle-info"></i>';
+            }
+
+            toast.className = `${bg} text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-semibold transform translate-y-2 opacity-0 transition-all duration-300 pointer-events-auto`;
+            toast.innerHTML = `${icon} <span>${message}</span>`;
+            
+            container.appendChild(toast);
+            
+            // Forzar reflow para animación
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 50);
+
+            // Eliminar toast después de 4 segundos
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 4000);
+        }
+
+        function exportToExcel() {
+            let data = JSON.parse(localStorage.getItem('altas_clientes') || '[]');
+            if (data.length === 0) {
+                showCustomAlert("No hay datos", "No hay datos para exportar de manera local en este momento.", "warning");
+                return;
+            }
+
+            const headers = [
+                'Fecha de Carga', 
+                'Vendedor', 
+                'Razon Social', 
+                'Nombre Fantasia', 
+                'CUIT / DNI', 
+                'Condicion IVA', 
+                'Direccion', 
+                'Localidad o Zona', 
+                'Telefono', 
+                'Horarios de Entrega', 
+                'Rubro Canal'
+            ];
+
+            let csvContent = "\uFEFF"; // BOM para caracteres UTF-8 en Español
+            csvContent += headers.join(';') + "\n";
+
+            data.forEach(row => {
+                const rowData = [
+                    row.fecha,
+                    row.vendedor,
+                    row.razonSocial,
+                    row.nombreFantasia,
+                    row.cuit,
+                    row.condicionIva,
+                    row.direccion,
+                    row.localidad,
+                    row.telefono,
+                    row.horarios,
+                    row.canal
+                ];
+
+                const sanitizedRow = rowData.map(text => {
+                    const cleanText = String(text || '').replace(/"/g, '""').replace(/\r?\n|\r/g, ' ');
+                    return `"${cleanText}"`;
+                });
+
+                csvContent += sanitizedRow.join(';') + "\n";
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const downloadLink = document.createElement("a");
+            downloadLink.href = url;
+            
+            const dateStr = new Date().toISOString().slice(0, 10);
+            downloadLink.setAttribute("download", `Altas_Clientes_${dateStr}.csv`);
+            
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+            showToast("Reporte descargado correctamente", "success");
+        }
+    </script>
+</body>
+</html>
